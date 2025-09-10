@@ -100,4 +100,37 @@ describe('TodoItem Component', () => {
 
     expect(mockOnEditClick).toHaveBeenCalledWith(mockTodo);
   });
+
+  it('displays due date when present', () => {
+    const todoWithDueDate: Todo = {
+      ...mockTodo,
+      dueDate: new Date('2023-12-25T10:00:00.000Z').toISOString(),
+    };
+
+    render(<TodoItem todo={todoWithDueDate} onEditClick={mockOnEditClick} />);
+
+    expect(screen.getByText(/Due:/)).toBeInTheDocument();
+    expect(screen.getByText(/Dec 25, 2023/)).toBeInTheDocument();
+  });
+
+  it('shows overdue indicator for overdue todos', () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const overdueTodo: Todo = {
+      ...mockTodo,
+      dueDate: yesterday.toISOString(),
+    };
+
+    render(<TodoItem todo={overdueTodo} onEditClick={mockOnEditClick} />);
+
+    expect(screen.getByText('Overdue')).toBeInTheDocument();
+  });
+
+  it('does not show due date when not present', () => {
+    render(<TodoItem todo={mockTodo} onEditClick={mockOnEditClick} />);
+
+    expect(screen.queryByText(/Due:/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Overdue')).not.toBeInTheDocument();
+  });
 });
